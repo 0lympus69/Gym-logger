@@ -61,7 +61,7 @@ export default function Stats() {
         <StatCard 
           title="Volume Lifted" 
           value={`${(totalVolume / 1000).toFixed(1)}k`} 
-          subtitle="LBS"
+          subtitle="KG"
           icon={<Activity className="h-5 w-5 text-primary" />} 
         />
       </div>

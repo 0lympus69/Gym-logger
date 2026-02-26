@@ -79,7 +79,7 @@ export default function WorkoutView() {
               <CardContent className="p-0">
                 <div className="grid grid-cols-12 gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider bg-white/5">
                   <div className="col-span-1 text-center">Set</div>
-                  <div className="col-span-3 text-center">LBS</div>
+                  <div className="col-span-3 text-center">KG</div>
                   <div className="col-span-3 text-center">Reps</div>
                   <div className="col-span-2 text-center">RPE</div>
                   <div className="col-span-3 text-center">Done</div>
