@@ -14,6 +14,7 @@ export type WorkoutSet = {
   weight: number;
   reps: number;
   rpe?: number;
+  notes?: string;
   completed: boolean;
 };
 
@@ -156,6 +157,7 @@ export const useStore = create<AppState>()(
                   weight: lastSet ? lastSet.weight : 0,
                   reps: lastSet ? lastSet.reps : 0,
                   rpe: lastSet ? lastSet.rpe : undefined,
+                  notes: lastSet ? lastSet.notes : undefined,
                   completed: false
                 };
                 return { ...ex, sets: [...ex.sets, newSet] };

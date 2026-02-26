@@ -1,7 +1,7 @@
 import { useStore, WorkoutSet } from "@/lib/store";
 import { useParams } from "wouter";
 import { format, parseISO } from "date-fns";
-import { Plus, Trash2, Check, Copy, GripVertical } from "lucide-react";
+import { Plus, Trash2, Check, Copy, GripVertical, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -170,8 +170,13 @@ function SetRow({
   set: WorkoutSet 
 }) {
   const store = useStore();
+  const [showNote, setShowNote] = useState(false);
 
   const handleUpdate = (field: keyof WorkoutSet, value: string) => {
+    if (field === 'notes') {
+      store.updateSet(date, workoutExerciseId, set.id, { [field]: value });
+      return;
+    }
     const numValue = value === "" ? 0 : parseFloat(value);
     if (!isNaN(numValue)) {
       store.updateSet(date, workoutExerciseId, set.id, { [field]: numValue });
@@ -179,60 +184,82 @@ function SetRow({
   };
 
   return (
-    <div className={`grid grid-cols-12 gap-2 px-4 py-3 items-center transition-colors ${set.completed ? 'bg-primary/5' : ''}`}>
-      <div className="col-span-1 text-center text-sm font-bold text-muted-foreground">
-        {setIndex + 1}
+    <div className="flex flex-col transition-colors">
+      <div className={`grid grid-cols-12 gap-2 px-4 py-3 items-center ${set.completed ? 'bg-primary/5' : ''}`}>
+        <div className="col-span-1 text-center text-sm font-bold text-muted-foreground">
+          {setIndex + 1}
+        </div>
+        
+        <div className="col-span-3">
+          <Input 
+            type="number" 
+            inputMode="decimal"
+            value={set.weight || ""} 
+            onChange={(e) => handleUpdate('weight', e.target.value)}
+            className="h-10 text-center font-bold bg-white/5 border-transparent focus:bg-card focus:border-primary/50"
+            placeholder="0"
+            data-testid={`input-weight-${set.id}`}
+          />
+        </div>
+        
+        <div className="col-span-3">
+          <Input 
+            type="number" 
+            inputMode="numeric"
+            value={set.reps || ""} 
+            onChange={(e) => handleUpdate('reps', e.target.value)}
+            className="h-10 text-center font-bold bg-white/5 border-transparent focus:bg-card focus:border-primary/50"
+            placeholder="0"
+            data-testid={`input-reps-${set.id}`}
+          />
+        </div>
+        
+        <div className="col-span-2 flex items-center gap-1">
+          <Input 
+            type="number" 
+            inputMode="decimal"
+            value={set.rpe || ""} 
+            onChange={(e) => handleUpdate('rpe', e.target.value)}
+            className="h-10 text-center text-sm bg-white/5 border-transparent focus:bg-card focus:border-primary/50"
+            placeholder="-"
+            data-testid={`input-rpe-${set.id}`}
+          />
+        </div>
+        
+        <div className="col-span-3 flex justify-center items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`h-10 w-10 ${set.notes ? 'text-primary' : 'text-muted-foreground'}`}
+            onClick={() => setShowNote(!showNote)}
+          >
+            <MessageSquare className="h-4 w-4" />
+          </Button>
+          <button
+            onClick={() => store.toggleSetComplete(date, workoutExerciseId, set.id)}
+            className={`h-10 w-12 rounded-lg flex items-center justify-center transition-all ${
+              set.completed 
+                ? 'bg-primary text-primary-foreground shadow-[0_0_15px_-3px_rgba(0,255,255,0.5)]' 
+                : 'bg-white/10 text-muted-foreground hover:bg-white/20'
+            }`}
+            data-testid={`toggle-set-${set.id}`}
+          >
+            <Check className="h-5 w-5" />
+          </button>
+        </div>
       </div>
       
-      <div className="col-span-3">
-        <Input 
-          type="number" 
-          inputMode="decimal"
-          value={set.weight || ""} 
-          onChange={(e) => handleUpdate('weight', e.target.value)}
-          className="h-10 text-center font-bold bg-white/5 border-transparent focus:bg-card focus:border-primary/50"
-          placeholder="0"
-          data-testid={`input-weight-${set.id}`}
-        />
-      </div>
-      
-      <div className="col-span-3">
-        <Input 
-          type="number" 
-          inputMode="numeric"
-          value={set.reps || ""} 
-          onChange={(e) => handleUpdate('reps', e.target.value)}
-          className="h-10 text-center font-bold bg-white/5 border-transparent focus:bg-card focus:border-primary/50"
-          placeholder="0"
-          data-testid={`input-reps-${set.id}`}
-        />
-      </div>
-      
-      <div className="col-span-2">
-        <Input 
-          type="number" 
-          inputMode="decimal"
-          value={set.rpe || ""} 
-          onChange={(e) => handleUpdate('rpe', e.target.value)}
-          className="h-10 text-center text-sm bg-white/5 border-transparent focus:bg-card focus:border-primary/50"
-          placeholder="-"
-          data-testid={`input-rpe-${set.id}`}
-        />
-      </div>
-      
-      <div className="col-span-3 flex justify-center items-center gap-1">
-        <button
-          onClick={() => store.toggleSetComplete(date, workoutExerciseId, set.id)}
-          className={`h-10 w-12 rounded-lg flex items-center justify-center transition-all ${
-            set.completed 
-              ? 'bg-primary text-primary-foreground shadow-[0_0_15px_-3px_rgba(0,255,255,0.5)]' 
-              : 'bg-white/10 text-muted-foreground hover:bg-white/20'
-          }`}
-          data-testid={`toggle-set-${set.id}`}
-        >
-          <Check className="h-5 w-5" />
-        </button>
-      </div>
+      {(showNote || set.notes) && (
+        <div className="px-4 pb-3">
+          <Input 
+            value={set.notes || ""} 
+            onChange={(e) => handleUpdate('notes', e.target.value)}
+            className="h-8 text-sm bg-white/5 border-white/5 placeholder:text-muted-foreground/30 italic"
+            placeholder="Add a note for this set..."
+            data-testid={`input-note-${set.id}`}
+          />
+        </div>
+      )}
     </div>
   );
 }
